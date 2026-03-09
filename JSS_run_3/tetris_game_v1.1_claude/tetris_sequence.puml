@@ -1,0 +1,145 @@
+@startuml Tetris Game Flow
+
+title Tetris Game - Main Game Loop Sequence
+
+actor User
+participant main
+participant InputHandler
+participant GameController
+participant Grid
+participant Tetromino
+participant GameState
+participant Randomizer
+participant Renderer
+participant AudioManager
+
+== Initialization ==
+User -> main: Run game
+activate main
+main -> GameController: __init__()
+activate GameController
+GameController -> Grid: __init__()
+GameController -> GameState: __init__()
+GameController -> Randomizer: __init__()
+GameController -> AudioManager: __init__()
+GameController -> AudioManager: play_music()
+main -> InputHandler: __init__()
+main -> Renderer: __init__()
+
+== Game Start ==
+User -> main: Click Start Button
+main -> GameController: start_game()
+GameController -> GameState: start_game()
+GameController -> Randomizer: get_next_piece()
+activate Randomizer
+Randomizer --> GameController: next_piece
+deactivate Randomizer
+GameController -> GameController: spawn_new_piece()
+activate GameController
+GameController -> Randomizer: get_next_piece()
+activate Randomizer
+Randomizer --> GameController: new Tetromino
+deactivate Randomizer
+GameController -> Grid: is_game_over(current_piece)
+Grid --> GameController: false
+deactivate GameController
+
+== Main Game Loop ==
+loop Every Frame (60 FPS)
+    
+    main -> InputHandler: handle_event(event)
+    InputHandler --> main: action
+    
+    alt User pressed key
+        main -> GameController: handle_action(action)
+        activate GameController
+        
+        alt Move Left/Right
+            GameController -> GameController: move_piece(dx, dy)
+            GameController -> Tetromino: copy()
+            Tetromino --> GameController: test_piece
+            GameController -> Tetromino: move(dx, dy)
+            GameController -> Tetromino: get_cells()
+            Tetromino --> GameController: cells
+            GameController -> Grid: is_valid_position(cells)
+            Grid --> GameController: true/false
+            alt Valid position
+                GameController -> AudioManager: play_sound("move")
+            end
+        
+        else Rotate
+            GameController -> GameController: rotate_piece()
+            GameController -> Tetromino: rotate_cw()
+            GameController -> Grid: is_valid_position(cells)
+            Grid --> GameController: true/false
+            alt Valid rotation
+                GameController -> AudioManager: play_sound("rotate")
+            end
+        
+        else Hard Drop
+            GameController -> GameController: hard_drop()
+            loop Until collision
+                GameController -> GameController: move_piece(0, 1)
+            end
+            GameController -> GameController: lock_piece()
+        end
+        
+        deactivate GameController
+    end
+    
+    main -> GameController: update(current_time)
+    activate GameController
+    
+    alt Time for auto-fall
+        GameController -> GameController: move_piece(0, 1)
+        GameController -> Grid: is_valid_position(cells)
+        Grid --> GameController: false (collision)
+        
+        GameController -> GameController: lock_piece()
+        activate GameController
+        GameController -> Grid: place_piece(current_piece)
+        GameController -> AudioManager: play_sound("drop")
+        GameController -> Grid: clear_full_rows()
+        Grid --> GameController: rows_cleared
+        
+        alt Rows cleared > 0
+            GameController -> GameState: add_lines(rows_cleared)
+            GameController -> AudioManager: play_sound("clear")
+        end
+        
+        GameController -> GameController: spawn_new_piece()
+        GameController -> Randomizer: get_next_piece()
+        Randomizer --> GameController: new next_piece
+        GameController -> Grid: is_game_over(current_piece)
+        
+        alt Game Over
+            Grid --> GameController: true
+            GameController -> GameState: end_game()
+            GameController -> AudioManager: play_sound("game_over")
+        end
+        
+        deactivate GameController
+    end
+    
+    deactivate GameController
+    
+    main -> Renderer: draw_all(...)
+    activate Renderer
+    Renderer -> Renderer: draw_grid(grid, current_piece)
+    Renderer -> Renderer: draw_next_piece(next_piece)
+    Renderer -> Renderer: draw_control_panel()
+    Renderer --> main: [Display updated]
+    deactivate Renderer
+    
+end
+
+== Game Over ==
+main -> GameController: reset_game()
+GameController -> Grid: reset()
+GameController -> GameState: reset()
+GameController -> Randomizer: reset()
+
+deactivate GameController
+deactivate main
+
+@enduml

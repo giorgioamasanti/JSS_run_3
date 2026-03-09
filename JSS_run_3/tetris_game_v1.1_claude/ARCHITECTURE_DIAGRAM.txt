@@ -1,0 +1,159 @@
+TETRIS GAME - SYSTEM ARCHITECTURE
+==================================
+
+┌─────────────────────────────────────────────────────────────────┐
+│                           main.py                                │
+│                     (Entry Point & Game Loop)                    │
+└─────────────────────┬───────────────────────────────────────────┘
+                      │
+                      │ initializes & coordinates
+                      ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      GameController                              │
+│              (Main Logic Coordinator)                            │
+│  • Manages game flow                                             │
+│  • Coordinates all modules                                       │
+│  • Handles piece movement & collisions                           │
+└───┬─────┬──────┬──────┬───────┬──────┬──────┬─────────┬────────┘
+    │     │      │      │       │      │      │         │
+    │     │      │      │       │      │      │         │
+┌───▼──┐ ┌▼───┐ ┌▼────┐┌▼─────┐┌▼────┐┌▼───┐ ┌▼───────┐┌▼────────┐
+│      │ │    │ │Game ││      ││High ││    │ │Control ││Settings │
+│Grid  │ │Tet │ │State││Random││Score││Aud │ │Panel   ││Menu     │
+│      │ │rom │ │     ││izer  ││Mgr  ││io  │ │        ││         │
+│      │ │ino │ │     ││      ││     ││Mgr │ │        ││High     │
+└──────┘ └────┘ └─────┘└──────┘└─────┘└────┘ └────────┘│Score    │
+                                                         │Display  │
+                                                         └─────────┘
+    │         │        │         │        │       │
+    └─────────┴────────┴─────────┴────────┴───────┘
+                       │
+                       ▼
+              ┌────────────────┐
+              │   Renderer     │
+              │ (Drawing Layer)│
+              └────────────────┘
+                       │
+                       ▼
+              ┌────────────────┐
+              │  Pygame Screen │
+              └────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      InputHandler                                │
+│              (Keyboard & Mouse Events)                           │
+└─────────────────────────────────────────────────────────────────┘
+
+
+MODULE RESPONSIBILITIES:
+========================
+
+constants.py
+├─ Game configuration
+├─ Grid dimensions
+├─ Tetromino shapes & colors
+├─ Scoring rules
+└─ Timing parameters
+
+tetromino.py (Model)
+├─ Piece representation
+├─ Position & rotation state
+├─ Shape data access
+└─ Movement methods
+
+grid.py (Model)
+├─ Game board management
+├─ Collision detection
+├─ Piece placement
+├─ Row clearing logic
+└─ Game over detection
+
+game_state.py (Model)
+├─ Score tracking
+├─ Level progression
+├─ Game status (playing/paused/game over)
+└─ Fall speed calculation
+
+randomizer.py (Model)
+├─ Piece generation
+├─ Randomization with constraints
+└─ No 3× consecutive pieces
+
+audio_manager.py (Service)
+├─ Background music
+├─ Sound effects
+├─ Volume control
+└─ Toggle on/off
+
+high_score_manager.py (Service)
+├─ Persistent storage (JSON)
+├─ Top 10 scores
+├─ Session tracking
+└─ Score validation
+
+ui_components.py (View)
+├─ Button class
+├─ ControlPanel
+├─ SettingsMenu
+├─ HighScoreDisplay
+└─ Event handling
+
+renderer.py (View)
+├─ Grid rendering
+├─ Piece rendering
+├─ UI rendering
+├─ Game over overlay
+└─ Visual effects
+
+input_handler.py (Controller)
+├─ Keyboard mapping
+├─ Mouse events
+├─ Continuous input
+└─ Action generation
+
+game_controller.py (Controller)
+├─ Game flow control
+├─ Module coordination
+├─ Collision handling
+├─ Piece lifecycle
+└─ Score updates
+
+main.py (Entry)
+├─ Pygame initialization
+├─ Main game loop
+├─ Event distribution
+└─ Frame rate control
+
+
+DATA FLOW:
+==========
+
+1. User Input → InputHandler → Action
+2. Action → GameController → Game Logic
+3. Game Logic → Grid/GameState/Tetromino (Models)
+4. Models → Renderer → Display
+5. Audio events → AudioManager → Sound output
+6. Score events → HighScoreManager → Persistent storage
+
+
+KEY DESIGN PATTERNS:
+====================
+
+• MVC Architecture (Model-View-Controller)
+• Single Responsibility Principle
+• Dependency Injection
+• Event-driven programming
+• State pattern (GameState)
+• Command pattern (Actions)
+
+
+EXTENSIBILITY:
+==============
+
+Easy to add:
+• New tetromino shapes (constants.py)
+• New game modes (GameState extension)
+• Visual themes (Renderer modification)
+• Power-ups (GameController extension)
+• Multiplayer (new Controller module)
+• AI opponent (new AI module)

@@ -1,0 +1,209 @@
+@startuml Tetris Data Flow
+
+title Tetris Game - Data Flow Diagram
+
+start
+
+:User Input (Keyboard/Mouse);
+note right
+    - Arrow keys (move/rotate)
+    - Space (hard drop)
+    - Mouse clicks (UI)
+    - Escape/P (pause)
+end note
+
+:InputHandler processes event;
+
+if (Input recognized?) then (yes)
+    :Convert to action string;
+    note right
+        Actions:
+        - move_left
+        - move_right
+        - soft_drop
+        - rotate_cw
+        - rotate_ccw
+        - hard_drop
+        - pause
+    end note
+else (no)
+    stop
+endif
+
+:GameController receives action;
+
+if (Game playing?) then (yes)
+    
+    partition "Action Processing" {
+        if (Action type?) then (move)
+            :Create test piece copy;
+            :Apply movement;
+            :Check collision with Grid;
+            
+            if (Valid position?) then (yes)
+                :Update piece position;
+                :Play move sound;
+            else (no)
+                :Reject movement;
+            endif
+            
+        elseif (rotate)
+            :Create test piece copy;
+            :Apply rotation;
+            :Check collision with Grid;
+            
+            if (Valid position?) then (yes)
+                :Update piece rotation;
+                :Play rotate sound;
+            else (no)
+                :Try wall kick;
+                if (Wall kick valid?) then (yes)
+                    :Update piece;
+                    :Play rotate sound;
+                else (no)
+                    :Reject rotation;
+                endif
+            endif
+            
+        elseif (hard_drop)
+            :Move piece down until collision;
+            :Lock piece on Grid;
+            
+        endif
+    }
+    
+else (no/paused)
+    :Handle menu actions;
+    stop
+endif
+
+partition "Auto-fall Timer" {
+    :Check elapsed time;
+    
+    if (Time for auto-fall?) then (yes)
+        :Attempt move piece down;
+        
+        if (Can move down?) then (yes)
+            :Update piece position;
+        else (no - collision)
+            :Lock piece;
+            
+            partition "Piece Locking" {
+                :Grid places piece;
+                :Play drop sound;
+                :Grid checks for full rows;
+                
+                if (Rows full?) then (yes)
+                    :Clear full rows;
+                    :Shift rows down;
+                    :Count cleared rows;
+                    :GameState updates score;
+                    :GameState updates level;
+                    :Update fall speed;
+                    :Play clear sound;
+                    
+                    note right
+                        Scoring:
+                        1 row = 100 × level
+                        2 rows = 300 × level
+                        3 rows = 500 × level
+                        4 rows = 800 × level
+                    end note
+                endif
+                
+                :Randomizer generates new piece;
+                :Current piece = Next piece;
+                :Next piece = New piece;
+                
+                :Check game over;
+                if (New piece collides?) then (yes)
+                    :Set game over state;
+                    :Save high score;
+                    :Play game over sound;
+                    stop
+                endif
+            }
+        endif
+    endif
+}
+
+partition "Rendering Pipeline" {
+    :Renderer reads current state;
+    
+    :Clear screen;
+    
+    :Draw Grid background;
+    
+    :Draw placed pieces from Grid;
+    note right
+        Each cell has:
+        - Color (RGB tuple)
+        - 3D shading effect
+    end note
+    
+    :Draw current Tetromino;
+    
+    :Draw next piece preview;
+    note right
+        Preview shows:
+        - Next piece shape
+        - Same visual style
+        - Centered in box
+    end note
+    
+    :Draw Control Panel;
+    note right
+        Panel shows:
+        - Buttons (Start/Pause/Reset)
+        - Score, Level, Lines
+        - Session high score
+        - Game status
+    end note
+    
+    if (Settings menu open?) then (yes)
+        :Draw Settings overlay;
+    endif
+    
+    if (High scores open?) then (yes)
+        :Draw High scores overlay;
+    endif
+    
+    if (Game over?) then (yes)
+        :Draw game over overlay;
+    endif
+    
+    :Update display;
+}
+
+:Wait for next frame (1/60 second);
+
+:Loop back to input;
+
+stop
+
+floating note bottom
+    **Key Data Structures:**
+    
+    Grid: 2D array [20][10]
+    - None = empty cell
+    - RGB tuple = occupied cell
+    
+    Tetromino:
+    - shape_type: str ('I', 'O', 'T', etc.)
+    - x, y: int (position)
+    - rotation: int (0-3)
+    - color: tuple (R,G,B)
+    
+    GameState:
+    - score: int
+    - level: int
+    - lines_cleared: int
+    - status: str ('ready', 'playing', 'paused', 'game_over')
+    - fall_speed: int (milliseconds)
+    
+    High Scores:
+    - JSON file with list of:
+      {score: int, date: str}
+end note
+
+@enduml

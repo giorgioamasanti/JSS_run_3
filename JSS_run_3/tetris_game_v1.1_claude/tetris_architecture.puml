@@ -1,0 +1,380 @@
+@startuml Tetris Game Architecture
+
+!define MAIN_COLOR #4A90E2
+!define MODEL_COLOR #50C878
+!define VIEW_COLOR #FFB347
+!define CONTROLLER_COLOR #E94B3C
+!define SERVICE_COLOR #9B59B6
+
+title Tetris Game - Software Architecture
+
+' Main entry point
+package "Entry Point" <<MAIN_COLOR>> {
+    class main {
+        +main()
+        --
+        Initialize Pygame
+        Create game loop (60 FPS)
+        Handle events
+        Update game state
+        Render display
+    }
+}
+
+' Constants and configuration
+package "Configuration" <<Rectangle>> {
+    class constants {
+        ' Window settings
+        +WINDOW_WIDTH: int
+        +WINDOW_HEIGHT: int
+        +FPS: int
+        ' Grid settings
+        +GRID_WIDTH: int
+        +GRID_HEIGHT: int
+        +CELL_SIZE: int
+        ' Colors
+        +SHAPE_COLORS: dict
+        ' Tetromino shapes
+        +SHAPES: dict
+        ' Scoring
+        +SCORE_SINGLE: int
+        +SCORE_DOUBLE: int
+        +SCORE_TRIPLE: int
+        +SCORE_TETRIS: int
+    }
+}
+
+' Model layer
+package "Model Layer" <<MODEL_COLOR>> {
+    class Tetromino {
+        -shape_type: str
+        -x: int
+        -y: int
+        -rotation: int
+        -color: tuple
+        -shapes: list
+        --
+        +__init__(shape_type, x, y)
+        +get_cells(): list
+        +rotate_cw()
+        +rotate_ccw()
+        +move(dx, dy)
+        +copy(): Tetromino
+    }
+    
+    class Grid {
+        -width: int
+        -height: int
+        -grid: list[list]
+        --
+        +__init__()
+        +is_valid_position(cells): bool
+        +place_piece(tetromino)
+        +clear_full_rows(): int
+        +is_game_over(tetromino): bool
+        +get_cell_color(x, y): tuple
+        +reset()
+    }
+    
+    class GameState {
+        -score: int
+        -lines_cleared: int
+        -level: int
+        -status: str
+        -fall_speed: int
+        --
+        +__init__()
+        +start_game()
+        +pause_game()
+        +resume_game()
+        +toggle_pause()
+        +end_game()
+        +reset()
+        +add_lines(num_lines)
+        +update_fall_speed()
+        +get_fall_speed(): int
+        +is_playing(): bool
+        +is_paused(): bool
+        +is_game_over(): bool
+        +is_ready(): bool
+    }
+    
+    class Randomizer {
+        -shapes: list
+        -history: list
+        --
+        +__init__()
+        +get_next_piece(): Tetromino
+        +reset()
+        --
+        Ensures no piece appears
+        3+ times consecutively
+    }
+}
+
+' View layer
+package "View Layer" <<VIEW_COLOR>> {
+    class Renderer {
+        -surface: pygame.Surface
+        -font: pygame.Font
+        -title_font: pygame.Font
+        -large_font: pygame.Font
+        --
+        +__init__(surface)
+        +draw_all(grid, current_piece, next_piece, game_state, control_panel, settings_menu, high_score_display)
+        +draw_grid(grid, current_piece)
+        +draw_cell(grid_x, grid_y, color)
+        +draw_next_piece(next_piece)
+        +draw_game_over(game_state)
+    }
+    
+    class Button {
+        -rect: pygame.Rect
+        -text: str
+        -callback: function
+        -hovered: bool
+        -enabled: bool
+        --
+        +__init__(x, y, width, height, text, callback)
+        +handle_event(event): bool
+        +draw(surface, font)
+    }
+    
+    class ControlPanel {
+        -x: int
+        -y: int
+        -width: int
+        -controller: GameController
+        -buttons: list[Button]
+        --
+        +__init__(x, y, width, game_controller)
+        +update_buttons()
+        +handle_event(event)
+        +draw(surface, font, title_font)
+        +on_start()
+        +on_pause()
+        +on_reset()
+        +on_settings()
+        +on_high_scores()
+    }
+    
+    class SettingsMenu {
+        -audio_manager: AudioManager
+        -visible: bool
+        -close_button: Button
+        -music_button: Button
+        -sfx_button: Button
+        -music_slider_dragging: bool
+        -sfx_slider_dragging: bool
+        --
+        +__init__(audio_manager)
+        +show()
+        +close()
+        +toggle_music()
+        +toggle_sfx()
+        +handle_event(event)
+        +draw(surface, font, title_font)
+        +update_music_volume(mouse_x)
+        +update_sfx_volume(mouse_x)
+    }
+    
+    class HighScoreDisplay {
+        -high_score_manager: HighScoreManager
+        -visible: bool
+        -close_button: Button
+        --
+        +__init__(high_score_manager)
+        +show()
+        +close()
+        +handle_event(event)
+        +draw(surface, font, title_font)
+    }
+}
+
+' Controller layer
+package "Controller Layer" <<CONTROLLER_COLOR>> {
+    class GameController {
+        -grid: Grid
+        -game_state: GameState
+        -randomizer: Randomizer
+        -audio_manager: AudioManager
+        -high_score_manager: HighScoreManager
+        -control_panel: ControlPanel
+        -settings_menu: SettingsMenu
+        -high_score_display: HighScoreDisplay
+        -current_piece: Tetromino
+        -next_piece: Tetromino
+        -last_fall_time: int
+        -fall_speed: int
+        --
+        +__init__()
+        +start_game()
+        +toggle_pause()
+        +reset_game()
+        +show_settings()
+        +show_high_scores()
+        +spawn_new_piece()
+        +move_piece(dx, dy): bool
+        +rotate_piece(clockwise): bool
+        +hard_drop()
+        +lock_piece()
+        +update(current_time)
+        +handle_action(action)
+    }
+    
+    class InputHandler {
+        -key_pressed: dict
+        -last_move_time: int
+        -last_rotate_time: int
+        --
+        +__init__()
+        +handle_event(event, game_state): str
+        +get_continuous_actions(game_state, current_time): str
+        --
+        Maps keyboard/mouse input
+        to game actions
+    }
+}
+
+' Service layer
+package "Service Layer" <<SERVICE_COLOR>> {
+    class AudioManager {
+        -music_enabled: bool
+        -sfx_enabled: bool
+        -music_volume: float
+        -sfx_volume: float
+        -sounds: dict
+        --
+        +__init__()
+        +play_music(music_file)
+        +stop_music()
+        +play_sound(sound_name)
+        +set_music_volume(volume)
+        +set_sfx_volume(volume)
+        +toggle_music()
+        +toggle_sfx()
+        +is_music_enabled(): bool
+        +is_sfx_enabled(): bool
+    }
+    
+    class HighScoreManager {
+        -high_scores: list
+        -session_high: int
+        --
+        +__init__()
+        +load_scores()
+        +save_score(score): bool
+        +get_top_scores(count): list
+        +get_all_time_high(): int
+        +get_session_high(): int
+        +reset_session_high()
+        +is_high_score(score): bool
+        --
+        Uses JSON for persistence
+    }
+}
+
+' Relationships - Main connections
+main --> GameController : creates
+main --> InputHandler : creates
+main --> Renderer : creates
+main ..> constants : uses
+
+' GameController relationships
+GameController *-- Grid : manages
+GameController *-- GameState : manages
+GameController *-- Randomizer : manages
+GameController *-- AudioManager : uses
+GameController *-- HighScoreManager : uses
+GameController *-- ControlPanel : has
+GameController *-- SettingsMenu : has
+GameController *-- HighScoreDisplay : has
+GameController o-- Tetromino : current_piece
+GameController o-- Tetromino : next_piece
+
+' Grid relationships
+Grid ..> Tetromino : validates/places
+
+' Randomizer relationships
+Randomizer ..> Tetromino : creates
+Randomizer ..> constants : uses SHAPES
+
+' Tetromino relationships
+Tetromino ..> constants : uses SHAPES, COLORS
+
+' GameState relationships
+GameState ..> constants : uses SCORING
+
+' Renderer relationships
+Renderer ..> Grid : draws
+Renderer ..> Tetromino : draws
+Renderer ..> GameState : reads
+Renderer ..> ControlPanel : draws
+Renderer ..> SettingsMenu : draws
+Renderer ..> HighScoreDisplay : draws
+Renderer ..> constants : uses COLORS
+
+' UI Component relationships
+ControlPanel *-- Button : has multiple
+ControlPanel --> GameController : calls methods
+SettingsMenu *-- Button : has multiple
+SettingsMenu --> AudioManager : controls
+HighScoreDisplay *-- Button : has
+HighScoreDisplay --> HighScoreManager : displays data
+
+' InputHandler relationships
+InputHandler ..> GameState : queries status
+
+' Notes
+note right of GameController
+    **Main Coordinator**
+    - Integrates all modules
+    - Manages game flow
+    - Handles piece lifecycle
+    - Processes user actions
+end note
+
+note right of Grid
+    **Game Board**
+    - 10x20 cell matrix
+    - Collision detection
+    - Row clearing logic
+end note
+
+note right of Tetromino
+    **Game Piece**
+    - 7 standard shapes
+    - 4 rotation states
+    - Position tracking
+end note
+
+note right of Randomizer
+    **Smart Generator**
+    - No 3x consecutive pieces
+    - Fair distribution
+end note
+
+note bottom of AudioManager
+    **Optional Audio**
+    - Background music
+    - Sound effects
+    - Volume control
+end note
+
+note bottom of HighScoreManager
+    **Persistence**
+    - JSON storage
+    - Top 10 scores
+    - Session tracking
+end note
+
+legend right
+    |= Color |= Layer |
+    | <back:MAIN_COLOR>   </back> | Entry Point |
+    | <back:MODEL_COLOR>   </back> | Model (Game Logic) |
+    | <back:VIEW_COLOR>   </back> | View (Rendering) |
+    | <back:CONTROLLER_COLOR>   </back> | Controller (Coordination) |
+    | <back:SERVICE_COLOR>   </back> | Services (Utilities) |
+endlegend
+
+@enduml

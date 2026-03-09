@@ -1,0 +1,61 @@
+@startuml TetrisArchitecture
+title Python Tetris Game - Software Architecture
+
+package "Entry Point" {
+component main.py
+}
+
+package "Core Game Logic" {
+component "Grid\n(core/grid.py)" as Grid
+component "Tetromino\n(core/tetromino.py)" as Tetromino
+component "Randomizer\n(core/randomizer.py)" as Randomizer
+component "GameState\n(core/game_state.py)" as GameState
+}
+
+package "User Interface" {
+component "Display\n(ui/display.py)" as Display
+component "Control Panel\n(ui/control_panel.py)" as ControlPanel
+}
+
+package "Audio System" {
+component "Sound Manager\n(audio/sound_manager.py)" as SoundManager
+}
+
+package "Configuration" {
+component "config.py" as Config
+component "constants.py\n(shapes & colours)" as Constants
+}
+
+package "Assets" {
+component "Sound Files\n(bg_music, row_clear, etc)" as Sounds
+}
+
+' Main control flow
+main.py --> Grid
+main.py --> Tetromino
+main.py --> Randomizer
+main.py --> GameState
+main.py --> Display
+main.py --> ControlPanel
+main.py --> SoundManager
+
+' Core interactions
+Tetromino --> Grid : collision checks
+Randomizer --> Tetromino : spawn new piece
+GameState --> Display : score updates
+
+' UI rendering
+Display --> Grid : draw board
+Display --> Tetromino : draw current piece
+Display --> Tetromino : draw next piece preview
+ControlPanel --> GameState : read score
+
+' Configuration usage
+Grid --> Config
+Display --> Config
+Tetromino --> Constants
+
+' Audio
+SoundManager --> Sounds
+
+@enduml

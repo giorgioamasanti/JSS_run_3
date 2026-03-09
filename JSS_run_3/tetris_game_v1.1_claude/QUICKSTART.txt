@@ -1,0 +1,53 @@
+TETRIS GAME - QUICK START GUIDE
+================================
+
+INSTALLATION:
+1. Install Python 3.7 or higher from python.org
+2. Install Pygame: pip install pygame
+3. Extract all files to a folder
+
+RUNNING THE GAME:
+python main.py
+
+CONTROLS:
+- Arrow Keys: Move and rotate pieces
+- LEFT/RIGHT: Move piece sideways
+- DOWN: Soft drop (faster falling)
+- UP: Rotate clockwise
+- Z: Rotate counter-clockwise
+- SPACE: Hard drop (instant drop)
+- P or ESC: Pause/Resume
+
+MOUSE:
+- Click buttons for Start, Pause, Reset, Settings, High Scores
+- Settings menu: Toggle music/sound, adjust volumes
+
+OBJECTIVE:
+- Complete horizontal lines to score points
+- Clear more lines at once for bonus points
+- Survive as long as possible as speed increases
+
+SCORING:
+- 1 line: 100 × level
+- 2 lines: 300 × level  
+- 3 lines: 500 × level
+- 4 lines (Tetris): 800 × level
+
+FEATURES:
+✓ Classic 10×20 grid
+✓ All 7 tetromino pieces
+✓ Next piece preview
+✓ Progressive difficulty
+✓ High score table (persistent)
+✓ Settings menu
+✓ Pause/Resume
+✓ Optional audio support
+
+AUDIO (OPTIONAL):
+Create an 'audio' folder and add:
+- background.mp3 (music)
+- move.wav, rotate.wav, drop.wav, clear.wav, game_over.wav
+
+The game works perfectly without audio files!
+
+ENJOY THE GAME!

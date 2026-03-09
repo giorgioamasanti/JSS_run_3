@@ -1,0 +1,181 @@
+@startuml Tetris Component Diagram
+
+!define MAIN_COLOR #4A90E2
+!define MODEL_COLOR #50C878
+!define VIEW_COLOR #FFB347
+!define CONTROLLER_COLOR #E94B3C
+!define SERVICE_COLOR #9B59B6
+
+title Tetris Game - Component Diagram
+
+skinparam componentStyle rectangle
+
+' Main Entry Point
+package "Entry Point" <<MAIN_COLOR>> {
+    [main.py] as main
+}
+
+' Configuration
+package "Configuration" {
+    [constants.py] as constants
+}
+
+' Model Components
+package "Model Layer" <<MODEL_COLOR>> {
+    [tetromino.py] as tetromino
+    [grid.py] as grid
+    [game_state.py] as game_state
+    [randomizer.py] as randomizer
+}
+
+' View Components
+package "View Layer" <<VIEW_COLOR>> {
+    [renderer.py] as renderer
+    [ui_components.py] as ui_components
+}
+
+' Controller Components
+package "Controller Layer" <<CONTROLLER_COLOR>> {
+    [game_controller.py] as game_controller
+    [input_handler.py] as input_handler
+}
+
+' Service Components
+package "Service Layer" <<SERVICE_COLOR>> {
+    [audio_manager.py] as audio_manager
+    [high_score_manager.py] as high_score_manager
+}
+
+' External Dependencies
+package "External" {
+    [pygame] as pygame
+    database "high_scores.json" as json_file
+    folder "audio/" as audio_files
+}
+
+' Main dependencies
+main --> game_controller : creates & coordinates
+main --> input_handler : processes input
+main --> renderer : renders display
+main --> pygame : uses
+
+' Game Controller dependencies
+game_controller --> grid : manages
+game_controller --> game_state : manages
+game_controller --> randomizer : uses
+game_controller --> audio_manager : uses
+game_controller --> high_score_manager : uses
+game_controller --> ui_components : has
+game_controller ..> tetromino : creates/manipulates
+
+' Grid dependencies
+grid ..> tetromino : validates/places
+grid ..> constants : uses dimensions
+
+' Randomizer dependencies
+randomizer ..> tetromino : creates
+randomizer ..> constants : uses shapes
+
+' Tetromino dependencies
+tetromino ..> constants : uses shapes/colors
+
+' Game State dependencies
+game_state ..> constants : uses scoring
+
+' Renderer dependencies
+renderer ..> grid : reads
+renderer ..> tetromino : draws
+renderer ..> game_state : reads
+renderer ..> ui_components : draws
+renderer ..> constants : uses colors/dimensions
+renderer --> pygame : draws to surface
+
+' UI Components dependencies
+ui_components ..> audio_manager : controls
+ui_components ..> high_score_manager : displays
+ui_components ..> game_controller : callbacks
+ui_components --> pygame : event handling
+
+' Input Handler dependencies
+input_handler ..> game_state : queries
+input_handler --> pygame : handles events
+
+' Audio Manager dependencies
+audio_manager --> pygame : mixer
+audio_manager ..> audio_files : loads
+
+' High Score Manager dependencies
+high_score_manager --> json_file : read/write
+
+' Constants usage (dotted lines to show it's used everywhere)
+constants -[dotted]-> grid
+constants -[dotted]-> tetromino
+constants -[dotted]-> randomizer
+constants -[dotted]-> game_state
+constants -[dotted]-> renderer
+constants -[dotted]-> ui_components
+constants -[dotted]-> game_controller
+
+note right of main
+    **Entry Point**
+    - Initializes Pygame
+    - Creates main game loop
+    - Coordinates all systems
+    - Runs at 60 FPS
+end note
+
+note right of game_controller
+    **Main Coordinator**
+    - Integrates all modules
+    - Manages game logic
+    - Handles piece lifecycle
+    - Processes actions
+end note
+
+note right of grid
+    **Game Board**
+    - 10x20 matrix
+    - Collision detection
+    - Row clearing
+    - Game over check
+end note
+
+note right of renderer
+    **Display Manager**
+    - Draws game grid
+    - Draws pieces
+    - Draws UI elements
+    - Next piece preview
+end note
+
+note right of audio_manager
+    **Audio System**
+    - Background music
+    - Sound effects
+    - Volume control
+    - Optional (graceful degradation)
+end note
+
+note right of high_score_manager
+    **Persistence**
+    - Saves top 10 scores
+    - Loads from JSON
+    - Session tracking
+    - Date/time stamps
+end note
+
+legend right
+    |= Line Type |= Meaning |
+    | ──> | Direct dependency |
+    | ··> | Indirect/uses |
+    | ─[dotted]─> | Configuration usage |
+    
+    |= Color |= Layer |
+    | <back:MAIN_COLOR>   </back> | Entry Point |
+    | <back:MODEL_COLOR>   </back> | Model |
+    | <back:VIEW_COLOR>   </back> | View |
+    | <back:CONTROLLER_COLOR>   </back> | Controller |
+    | <back:SERVICE_COLOR>   </back> | Services |
+endlegend
+
+@enduml

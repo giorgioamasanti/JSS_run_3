@@ -1,0 +1,124 @@
+@startuml TetrisArchitecture
+title Tetris Python Game - Software Architecture
+
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+
+package "Presentation Layer" {
+
+    class "main.py" {
+        +main()
+        --
+        Initializes pygame
+        Creates game window
+        Runs main loop
+        Passes events to GameController
+    }
+
+    class UI {
+        +draw_panel(score, state, next_piece)
+        +draw_text(text, x, y)
+        --
+        Renders control panel
+        Displays score
+        Displays game state
+        Displays next piece preview
+    }
+}
+
+package "Game Logic Layer" {
+
+    class GameController {
+        -grid : Grid
+        -current_piece : Tetromino
+        -next_piece : Tetromino
+        -score_manager : ScoreManager
+        -ui : UI
+        -state : str
+        -fall_speed : int
+        -last_fall : time
+        --
+        +handle_input()
+        +rotate()
+        +update()
+        +draw()
+        +spawn_piece()
+        +update_speed()
+    }
+
+    class Grid {
+        -grid : 2D Array[20][10]
+        --
+        +valid_position(tetromino, dx, dy)
+        +lock_piece(tetromino)
+        +clear_rows()
+    }
+
+    class Tetromino {
+        -shape_key
+        -shape
+        -color
+        -x
+        -y
+        --
+        +rotate()
+        +random_shape()
+    }
+
+    class ScoreManager {
+        -score
+        -session_high
+        -all_time_high
+        -file
+        --
+        +add_score(rows)
+        +load_high_score()
+        +save_high_score()
+    }
+
+}
+
+package "Configuration Layer" {
+
+    class "constants.py" {
+        GRID_WIDTH
+        GRID_HEIGHT
+        CELL_SIZE
+        SCREEN_WIDTH
+        SCREEN_HEIGHT
+        PREVIEW_X
+        PREVIEW_Y
+        BASE_FALL_SPEED
+        SPEED_THRESHOLDS
+        COLORS
+    }
+
+}
+
+package "Persistence Layer" {
+
+    class "highscores.json" {
+        Stores all-time high score
+    }
+
+}
+
+"main.py" --> GameController : starts game
+
+GameController --> Grid : manages grid
+GameController --> Tetromino : controls pieces
+GameController --> ScoreManager : updates score
+GameController --> UI : renders interface
+
+UI --> Tetromino : displays next piece
+
+Grid --> Tetromino : validates placement
+
+ScoreManager --> "highscores.json" : read/write
+
+GameController --> "constants.py"
+Grid --> "constants.py"
+Tetromino --> "constants.py"
+UI --> "constants.py"
+
+@enduml

@@ -1,0 +1,84 @@
+@startuml
+skinparam ClassAttributeIconSize 0
+skinparam backgroundColor #F9F9F9
+skinparam shadowing false
+
+package "PyTetris Software Architecture" {
+
+    class Settings << (M,orchid) >> {
+        + SCREEN_WIDTH: int
+        + GRID_WIDTH: int
+        + BLOCK_SIZE: int
+        + SHAPES: dict
+        + SHAPE_COLORS: dict
+        + INITIAL_FALL_SPEED: int
+    }
+
+    class Tetromino {
+        + shape_key: str
+        + matrix: list
+        + color: tuple
+        + x: int
+        + y: int
+        + rotate()
+        + get_positions(): list
+    }
+
+    class GameLogic {
+        + grid: list
+        + current_piece: Tetromino
+        + next_piece: Tetromino
+        + score: int
+        + level: int
+        + game_over: bool
+        --
+        + get_random_shape(): str
+        + spawn_piece()
+        + valid_move(piece, dx, dy): bool
+        + lock_piece(): bool
+        + clear_rows(): int
+        + update_score(lines)
+        - load_high_score(): int
+        - save_high_score()
+    }
+
+    class Button {
+        + rect: Rect
+        + text: str
+        + action_code: str
+        + hovered: bool
+        + draw(surface)
+        + check_hover(mouse_pos)
+        + is_clicked(mouse_pos): bool
+    }
+
+    class ControlPanel {
+        + buttons: list<Button>
+        + font: Font
+        --
+        + setup_buttons()
+        + draw(score, level, state, next_piece)
+        + draw_next_piece(piece)
+    }
+
+    class Main {
+        + main()
+        + draw_grid(surface, grid)
+        + draw_piece(surface, piece)
+    }
+
+    ' Relationships
+    Main ..> GameLogic : creates/updates
+    Main ..> ControlPanel : renders
+    Main ..> Settings : references
+    
+    GameLogic "1" *-- "2" Tetromino : contains (current & next)
+    GameLogic ..> Settings : uses constants
+    
+    ControlPanel "1" *-- "4" Button : contains
+    ControlPanel ..> Tetromino : visualizes next_piece
+    
+    Tetromino ..> Settings : uses SHAPES/COLORS
+}
+
+@enduml

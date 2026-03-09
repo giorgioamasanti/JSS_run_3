@@ -1,0 +1,110 @@
+NEXT PIECE PREVIEW - VISUAL LAYOUT
+===================================
+
+┌────────────────────────────────────────────────────────────────────┐
+│                        TETRIS GAME WINDOW                          │
+│                                                                    │
+│  ┌──────────────────────┐          ┌──────────────────┐          │
+│  │                      │          │   Controls       │          │
+│  │                      │          ├──────────────────┤          │
+│  │   ████  ████         │          │ [ Start ]        │          │
+│  │   ████  ████         │          │ [ Pause ]        │          │
+│  │         ████         │          │ [ Reset ]        │          │
+│  │         ████         │          │ [ Settings ]     │          │
+│  │                      │          │ [High Scores]    │          │
+│  │  MAIN GAME GRID      │          │                  │          │
+│  │     10 x 20          │          │ Score: 1500      │          │
+│  │                      │          │ Level: 3         │          │
+│  │  ████████████        │          │ Lines: 25        │          │
+│  │  ██        ██        │          │ Session High: ..│          │
+│  │  ██  ████  ██        │          │                  │          │
+│  │  ██████  ████        │          │ Status: PLAYING  │          │
+│  │  ████████████        │          │                  │          │
+│  └──────────────────────┘          └──────────────────┘          │
+│                                                                    │
+│      ┌────────────┐                                               │
+│      │   NEXT     │  ← NEW FEATURE!                              │
+│      ├────────────┤                                               │
+│      │            │                                               │
+│      │    ████    │  The next tetromino piece                    │
+│      │    ████    │  is displayed here before                    │
+│      │    ████    │  it spawns into the game                     │
+│      │    ████    │                                               │
+│      │            │  • Same visual style as game pieces          │
+│      └────────────┘  • Shows exact color and shape               │
+│                      • Centered in preview box                    │
+│                      • Updates when new piece generates           │
+│                                                                    │
+└────────────────────────────────────────────────────────────────────┘
+
+KEY IMPLEMENTATION DETAILS:
+===========================
+
+1. LOCATION:
+   - Positioned below the main game grid
+   - Horizontally centered with the grid
+   - 20 pixels margin from bottom of grid
+
+2. SIZE:
+   - Preview box: 6 cells × 6 cells (180 × 180 pixels)
+   - Sufficient space for largest piece (I-piece)
+   - Labeled with "NEXT" above the box
+
+3. VISUAL STYLE:
+   - Same colors as actual game pieces
+   - Same 3D shading effect (highlights and shadows)
+   - Dark background matching game grid
+   - White border outline
+
+4. PIECE CENTERING:
+   - Algorithm calculates piece bounding box
+   - Centers piece within the 6×6 preview area
+   - Works correctly for all 7 piece types
+
+5. ACCURACY:
+   - Shows piece at rotation 0 (initial spawn rotation)
+   - Displays the EXACT piece that will spawn next
+   - Synchronized with game controller's next_piece
+   - Updates immediately when current piece locks
+
+EXAMPLE PIECE DISPLAYS:
+======================
+
+  I-Piece          O-Piece          T-Piece
+┌──────────┐    ┌──────────┐    ┌──────────┐
+│  NEXT    │    │  NEXT    │    │  NEXT    │
+├──────────┤    ├──────────┤    ├──────────┤
+│          │    │          │    │          │
+│          │    │   ████   │    │    ██    │
+│ ████████ │    │   ████   │    │  ██████  │
+│          │    │          │    │          │
+└──────────┘    └──────────┘    └──────────┘
+
+  S-Piece          Z-Piece          J-Piece
+┌──────────┐    ┌──────────┐    ┌──────────┐
+│  NEXT    │    │  NEXT    │    │  NEXT    │
+├──────────┤    ├──────────┤    ├──────────┤
+│          │    │          │    │  ██      │
+│   ████   │    │  ████    │    │  ██████  │
+│  ████    │    │   ████   │    │          │
+│          │    │          │    │          │
+└──────────┘    └──────────┘    └──────────┘
+
+  L-Piece
+┌──────────┐
+│  NEXT    │
+├──────────┤
+│      ██  │
+│  ██████  │
+│          │
+│          │
+└──────────┘
+
+BENEFITS TO GAMEPLAY:
+====================
+
+✓ Strategic Planning: Players can plan moves ahead
+✓ Better Decision Making: Know whether to save space
+✓ Reduced Frustration: No surprise pieces
+✓ Standard Feature: Expected in modern Tetris
+✓ Professional Polish: Matches commercial Tetris games
